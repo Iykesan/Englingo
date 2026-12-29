@@ -50,6 +50,6 @@ Not tested yet: rising questions on real recordings, the melody level with learn
 | `engine.js` | Loads and runs the speech model |
 | `content.js` | Sentences, tips and the first paragraph |
 
-## Licences
+## Licence
 
-The third-party parts and their licences are listed in [LICENSE-NOTICES.md](LICENSE-NOTICES.md).
+The code is under the [MIT licence](LICENSE). The speech model, runtime, dictionary and example voice come from other projects and keep their own licences, listed in [LICENSE-NOTICES.md](LICENSE-NOTICES.md).
