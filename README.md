@@ -4,6 +4,8 @@ A speaking app for people whose first language is not English. You say a sentenc
 
 This is the app I wish had existed 8 years ago.
 
+**[Try it here](https://iykesan.github.io/Englingo/)**, in Chrome or Safari with a microphone. No account needed.
+
 ## What it does
 
 - **Hears sounds, not just words.** It writes what you said in phonetics, compares it with American English, and marks the sounds and letters that were off.
