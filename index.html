@@ -50,7 +50,7 @@ select{flex:0 1 190px}
 [data-view=map] .sun,[data-view=round] .sun,[data-view=end] .sun,[data-view=intro] .sun,[data-view=plan] .sun{min-height:100vh}
 #para{font-size:clamp(20px,3vw,27px);line-height:1.6;max-width:none;margin:0}[data-view=intro] #hud{margin-bottom:12px}[data-view=intro] #mute{display:none}
 .weak{display:grid;grid-template-columns:84px minmax(0,1fr);gap:16px;align-items:center;padding:14px 0;border-top:2px solid color-mix(in srgb,var(--sunink) 18%,transparent)}.weak>b{font-size:60px;line-height:1;text-align:center;color:light-dark(#d92332,#ff7d9f)}.weak strong,.weak span{display:block}
-#plan h2{margin:24px 0 18px;font-size:28px}#plan .row{margin-top:28px}#plan .main{background:var(--btn);color:var(--btnink);border-color:var(--btn);font-weight:700}.path.four{grid-template-columns:repeat(4,minmax(0,1fr))}.path.four::before{left:12%;right:12%}.unit p{margin:0 0 8px}.small{font-size:15px}
+#accent{background:var(--bg);color:var(--ink);border-radius:14px;padding:18px 20px;margin-bottom:24px}#plan #accent h2{margin:0 0 6px}#plan #accent .row{margin:12px 0}#accent select{flex:0 1 200px;border-color:var(--line);min-height:44px}#accent .small{margin:0;color:var(--soft)}#plan h2{margin:24px 0 18px;font-size:28px}#plan .row{margin-top:28px}#plan .main{background:var(--btn);color:var(--btnink);border-color:var(--btn);font-weight:700}.path.four{grid-template-columns:repeat(4,minmax(0,1fr))}.path.four::before{left:12%;right:12%}.unit p{margin:0 0 8px}.small{font-size:15px}
 #hud{align-items:center;gap:clamp(12px,3vw,32px);margin-bottom:28px}#hudtext{flex:1}#bird{flex:0 0 clamp(96px,20vw,170px)}[data-view=end] #bird{flex-basis:clamp(120px,30vw,260px)}
 #hello{font-size:clamp(22px,4vw,32px);line-height:1.2;font-weight:700}#tally{display:flex;flex-wrap:wrap;gap:4px 24px}#tally b{font-size:24px}
 #run .row{justify-content:space-between;margin-bottom:12px}#prog{height:18px;border-radius:9px;background:color-mix(in srgb,var(--sunink) 18%,transparent);overflow:hidden}#prog i{display:block;height:100%;width:0;border-radius:9px;background:light-dark(#d92332,#ff7d9f);transition:width .5s cubic-bezier(.3,1.500,.6,1)}
@@ -107,5 +107,5 @@ select{flex:0 1 190px}
 <section class="more" style="padding-top:0"><div id="sounds"></div><div id="log"></div>
  <p class="soft" style="margin-top:32px;font-size:15px">Compared with General American pronunciation. Your voice is analysed on this device and is not saved. Only the sentences and the sounds are. Your practice history stays in this browser. A solid line means the sound was off, and a dotted line means it may have been. Speech model: hubert-base-phoneme-en by Peacockery (Apache 2.0). The melody examples are a computer voice, Kokoro (Apache 2.0). Dictionary: CMUdict.</p></section>
 <canvas id="confetti" hidden></canvas>
-<script src="score.js"></script><script src="melody.js"></script><script src="content.js"></script><script src="game.js"></script><script src="app.js"></script>
+<script src="accent.js"></script><script src="score.js"></script><script src="melody.js"></script><script src="content.js"></script><script src="game.js"></script><script src="app.js"></script>
 </body></html>

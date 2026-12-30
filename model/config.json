@@ -8,6 +8,7 @@
   "part-03.bin",
   "part-04.bin"
  ],
+ "accent": "accent.bin",
  "stride": 320,
  "map": [
   1,

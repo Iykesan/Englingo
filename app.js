@@ -166,7 +166,7 @@ async function follow(stream) {
 }
 async function sounds(p) {
   const r = await run(p), lp = S.classes(r.logits, r.T, r.V, map.map), g = S.greedy(lp, r.T);
-  return g.length > 1 ? {pcm: p, lp, T: r.T, heard: g.map(y => y.p), text: '', words: [], result: null} : null;
+  return g.length > 1 ? {pcm: p, lp, T: r.T, voice: r.voice, heard: g.map(y => y.p), text: '', words: [], result: null} : null;
 }
 async function longTalk(x) {
   if (live?.n) {
@@ -201,7 +201,7 @@ function placed(parts, secs) {
   if (skip.size > words.length * .3 || r.clear < .4) return sorry('I could not follow enough of the paragraph. Try again somewhere quiet, reading every word.');
   pcm = x; result = r; draw(); say('');
   const a = {at: Date.now(), text: READING, mode: 'place', secs: Math.round(secs), sounds: kept.map(s => [words[s.w].text.toLowerCase(), s.exp, s.heard, s.ok, s.w]), extra: r.extra.filter(e => !skip.has(e.w)).map(e => [words[e.w].text.toLowerCase(), e.heard])};
-  save(a); Game.placed({at: a.at, right: kept.filter(s => s.ok !== 'wrong').length, total: kept.length, skipped: skip.size, rank: S.rank([a])});
+  save(a); Game.placed({at: a.at, right: kept.filter(s => s.ok !== 'wrong').length, total: kept.length, skipped: skip.size, rank: S.rank([a]), accent: typeof Accent === 'object' ? Accent.guess(parts) : null});
 }
 async function finishTalk(parts, secs) {
   if (!parts.length) { say('I could not make out any speech.', 1); idle(); return; }

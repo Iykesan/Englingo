@@ -79,17 +79,28 @@ const Game = (() => {
   // ---- the first reading
   function intro() {
     R = null; clearTimeout(timer); A.place(); document.body.dataset.view = 'intro'; $('sheet').hidden = true; $('detail').hidden = true; $('bird').dataset.m = '';
-    $('hello').textContent = 'Read this paragraph aloud, and I will pick your levels.'; $('later').hidden = !P.place && !skipped; $('later').textContent = P.place ? 'Back to levels' : 'Skip for now'; scrollTo(0, 0);
+    $('hello').textContent = 'Read this paragraph aloud. I will guess your accent and pick your levels.'; $('later').hidden = !P.place && !skipped; $('later').textContent = P.place ? 'Back to levels' : 'Skip for now'; scrollTo(0, 0);
   }
   function placeFailed() { mood('no', 1200); play('again'); $('later').hidden = false; if (!P.place) $('later').textContent = 'Skip for now'; }
+  // the accent guess, which the reader can confirm or correct
+  function accentCard(list) {
+    const d = el('div'), [a, b, c] = list, sure = a.p >= Accent.sure(), maybe = a.p >= Accent.maybe(), ask = el('div', 'row'), other = el('select'); d.id = 'accent';
+    const kind = x => x.native ? `${x.name} English` : x.name, title = el('h2', '', sure ? (a.native ? `You sound like you grew up with ${kind(a)}` : `I hear ${/^[AEIOU]/.test(a.name) ? 'an' : 'a'} ${a.name} accent`) : maybe ? `My best guess is ${kind(a)}` : 'Your accent is hard to place');
+    d.append(title, el('p', '', sure ? `People from ${a.where} often sound like this. Did I get it right?` : maybe ? `I am not sure. It could also be ${kind(b)}, or ${kind(c)}. Which one is it?` : `The closest I found are ${kind(a)}, ${kind(b)} and ${kind(c)}. Is it one of them?`));
+    const done = (id, name) => { P.place.accent.said = id; save(); ask.remove(); title.textContent = id === a.id ? 'I guessed your accent!' : 'Thank you for telling me'; d.querySelector('p').textContent = id === a.id ? `${name} it is.` : id === '?' ? 'That one is not on my list yet.' : `${name} it is. I will remember that.`; if (id === a.id) { play('perfect'); burst(50); mood('yes', 1800); } else play('tap'); };
+    [a, b, c].forEach(x => ask.append(btn(kind(x), () => done(x.id, kind(x)))));
+    other.setAttribute('aria-label', 'Another accent'); other.append(new Option('Something else', '')); const rest = Accent.all().filter(x => ![a, b, c].some(y => y.id === x.id)).sort((x, y) => kind(x).localeCompare(kind(y))); rest.forEach(x => other.append(new Option(kind(x), x.id))); other.append(new Option('Not on this list', '?'));
+    other.onchange = () => { if (other.value) done(other.value, other.selectedOptions[0].textContent); }; ask.append(other);
+    d.append(ask, el('p', 'small', 'This is a guess from your voice, made on this device. It can be wrong, and it does not change your levels.')); return d;
+  }
   function placed(r) {
     if (document.body.dataset.view !== 'intro') return;
     const w = r.rank.filter(s => s.bad >= 2 && s.rate >= .2).slice(0, 4).map(s => ({p: s.p, bad: s.bad, n: s.n, said: s.top, words: s.words.slice(0, 4), gain: s.impact}));
     // how much each level uses the sounds that went wrong; the plan mixes the best sentence levels with a level made for each of the two worst sounds
     const fit = LEVELS.map((l, i) => ({id: l.id, i, s: l.list && l.k < 3 ? w.reduce((n, x) => n + x.gain * l.list.reduce((m, t) => m + A.count(t, x.p), 0), 0) : 0})).filter(x => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 3);
-    P.place = {at: r.at, right: r.right, total: r.total, weak: w, plan: w.length ? (own => [own[0], fit[0]?.id, own[1], fit[1]?.id, fit[2]?.id].filter(Boolean).slice(0, 4))(w.slice(0, 2).map((_, k) => LEVELS[k * 3 + 2].id)) : []}; if (!P.days.includes(today())) P.days.push(today()); save();
+    P.place = {at: r.at, right: r.right, total: r.total, weak: w, plan: w.length ? (own => [own[0], fit[0]?.id, own[1], fit[1]?.id, fit[2]?.id].filter(Boolean).slice(0, 4))(w.slice(0, 2).map((_, k) => LEVELS[k * 3 + 2].id)) : []}; if (!P.days.includes(today())) P.days.push(today()); if (r.accent) P.place.accent = {guess: r.accent.slice(0, 3).map(c => [c.id, +c.p.toFixed(2)])}; save();
     A.levels(); document.body.dataset.view = 'plan'; $('hello').textContent = w.length ? (w.length === 1 ? 'I found the sound to work on' : `I found ${w.length} sounds to work on`) : 'No sound went wrong twice. Lovely reading!';
-    const E = $('plan'), row = el('div', 'row'), next = following(); E.replaceChildren(el('p', '', `${r.right} of ${r.total} sounds were right.` + (r.skipped ? ` I left out ${r.skipped} ${r.skipped === 1 ? 'word' : 'words'} that I could not match.` : '')));
+    const E = $('plan'), row = el('div', 'row'), next = following(); E.replaceChildren(el('p', '', `${r.right} of ${r.total} sounds were right.` + (r.skipped ? ` I left out ${r.skipped} ${r.skipped === 1 ? 'word' : 'words'} that I could not match.` : ''))); if (r.accent) E.prepend(accentCard(r.accent));
     w.forEach(x => { const d = el('div', 'weak'), t = el('div'); t.append(el('strong', '', `${x.bad} of ${x.n} times` + (x.said === '-' ? ', often left out' : `, often heard as ${Score.IPA[x.said]}`)), el('span', '', 'In ' + x.words.join(', ')), el('span', '', TIPS[x.p])); d.append(el('b', '', Score.IPA[x.p]), t); E.append(d); });
     if (w.length) { const p = el('div', 'path four'); plan().forEach(id => p.append(node(at(id), next, 'pick-'))); E.append(el('h2', '', 'Your levels'), p); }
     row.append(btn(w.length ? 'Start my first level' : 'Start level 1', () => begin(next), 1), btn('See all levels', map)); E.append(row); tally(); mood('party'); play('level'); burst(80); scrollTo(0, 0);
